@@ -2,6 +2,7 @@
 // Runs in the page's world (see "world": "MAIN" in manifest.json) so it can
 // read WhatsApp's own data. Nothing is sent unless you click "Send" yourself.
 (() => {
+  const { t, lang, dir } = wptText;
   const BOX_ID = 'wa-poll-missing';
   const REFRESH_MS = 3000;
 
@@ -37,15 +38,15 @@
     const me = load('WAWebUserPrefsMeUser');
     const myIds = [attempt(() => me.getMaybeMePnUser()), attempt(() => me.getMaybeMeLidUser())].filter(Boolean).map(String);
     const isMe = ids.some((id) => myIds.includes(id));
-    if (isMe) name = 'You';
-    return { ids, name: name || (phone ? '' : 'Unknown'), phone, isMe, isAdmin: !!(participant.isAdmin || participant.isSuperAdmin) };
+    if (isMe) name = t('you');
+    return { ids, name: name || (phone ? '' : t('unknown')), phone, isMe, isAdmin: !!(participant.isAdmin || participant.isSuperAdmin) };
   }
 
   function readMembers(groupId) {
     const module = load('WAWebGroupMetadataCollection');
     const metadata = (module?.default || module)?.get(groupId);
     const members = models(metadata?.participants).filter((p) => !attempt(() => p.id.isBot())).map(describe);
-    if (!members.length) throw new Error('the group members could not be read');
+    if (!members.length) throw new Error(t('errMembers'));
     return members;
   }
 
@@ -73,7 +74,7 @@
       sources++;
     } catch (err) { lastError = err; }
     // Never report "nobody voted" just because the votes could not be read.
-    if (!sources) throw new Error(`the votes could not be read (${lastError?.message})`);
+    if (!sources) throw new Error(`${t('errVotes')} (${lastError?.message})`);
 
     return new Map([...latest].filter(([, v]) => v.options.length).map(([id, v]) => [id, v.options]));
   }
@@ -100,13 +101,13 @@
   async function sendReminder(pollKey, people, text) {
     const chat = load('WAWebChatCollection')?.ChatCollection.get(pollKey.remote);
     const send = load('WAWebSendTextMsgChatAction')?.sendTextMsgToChat;
-    if (!chat || !send) throw new Error('WhatsApp changed this part');
+    if (!chat || !send) throw new Error(t('errChanged'));
     const { createWid } = load('WAWebWidFactory');
     const wids = people.map((m) => createWid(m.ids[0]));
     const body = `${text.trim()}\n${wids.map((wid) => `@${wid.user}`).join(' ')}`.trim();
     const result = await send(chat, body, { mentionedJidList: wids, quotedMsg: pollOf(pollKey) });
     const outcome = result?.messageSendResult;
-    if (outcome !== undefined && outcome !== 'OK') throw new Error(`WhatsApp answered "${outcome}"`);
+    if (outcome !== undefined && outcome !== 'OK') throw new Error(t('errAnswer', { answer: outcome }));
   }
 
   // A leading = + - @ would run as a formula in Excel. The names come from other people.
@@ -128,15 +129,15 @@
     const poll = pollOf(pollKey);
     const names = new Map((poll?.pollOptions || []).map((option) => [option.localId, option.name]));
     const choice = (m) => m.options.map((id) => names.get(id) ?? id).join('; ');
-    download(poll?.pollName || 'poll', ['Name', 'Phone', 'Voted', 'Choice'],
-      members.map((m) => [cell(m.name), phoneCell(m.phone), cell(m.options.length ? 'Yes' : 'No'), cell(choice(m))]));
+    download(poll?.pollName || 'poll', [t('name'), t('phone'), t('voted'), t('choice')],
+      members.map((m) => [cell(m.name), phoneCell(m.phone), cell(t(m.options.length ? 'yes' : 'no')), cell(choice(m))]));
   }
 
   function exportMembers(chat) {
     const members = readMembers(chat.id).sort((a, b) => (a.name || a.phone).localeCompare(b.name || b.phone));
     const title = chat.formattedTitle || chat.name || 'group';
-    download(`${title} members`, ['Name', 'Phone', 'Admin'],
-      members.map((m) => [cell(m.name), phoneCell(m.phone), cell(m.isAdmin ? 'Yes' : 'No')]));
+    download(t('membersFile', { title }), [t('name'), t('phone'), t('admin')],
+      members.map((m) => [cell(m.name), phoneCell(m.phone), cell(t(m.isAdmin ? 'yes' : 'no'))]));
     // In a community's announcement group, WhatsApp may give non-admins only part of the list.
     const metadata = chat.groupMetadata;
     const partial = attempt(() => load('WAWebGroupMetadataGetters').getIsCag(metadata)) &&
@@ -155,16 +156,16 @@
     let place = search;
     while (place && !place.parentElement.querySelector('h2')) place = place.parentElement;
     if (!place || !section.contains(place.parentElement) || !attempt(() => chatOfRow(section))) return;
-    const button = iconButton('wpt-export-members', 'Export members to Excel', 'M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14');
+    const button = iconButton('wpt-export-members', t('exportMembers'), 'M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14');
     const label = button.lastChild;
     let timer;
     button.onclick = (event) => {
       event.stopPropagation();
       try {
         const { count, total, noPhone } = exportMembers(chatOfRow(section));
-        label.textContent = `Saved ${count}${total > count ? ` of ${total}` : ''}${noPhone ? `, ${noPhone} without phone` : ''}`;
+        label.textContent = [t(total > count ? 'savedPart' : 'saved', { n: count, total }), noPhone && t('noPhone', { n: noPhone })].filter(Boolean).join(', ');
       } catch (err) {
-        label.textContent = 'Failed';
+        label.textContent = t('failed');
         button.title = err.message;
       }
       clearTimeout(timer);
@@ -205,6 +206,7 @@
     path.setAttribute('d', drawing);
     svg.append(path);
     button.append(svg, document.createElement('span'));
+    button.lastChild.dir = 'auto';
     return button;
   }
 
@@ -218,7 +220,7 @@
     while (two && row && !row.contains(two)) row = row.parentElement;
     if (!count || !row) return button?.remove();
     if (!button) {
-      button = markButton('wpt-mark-all', 'Mark all chats as read');
+      button = markButton('wpt-mark-all', t('markAll'));
       const label = button.lastChild;
       let timer;
       const reset = () => { label.textContent = ''; };
@@ -226,16 +228,16 @@
         clearTimeout(timer);
         if (!label.textContent) {
           // Ask first: this sends blue ticks to everybody.
-          label.textContent = `Mark ${unreadChats().length} as read?`;
+          label.textContent = t('confirmAll', { n: unreadChats().length });
           timer = setTimeout(reset, 5000);
           return;
         }
-        label.textContent = 'Marking...';
+        label.textContent = t('marking');
         try {
           await markRead(unreadChats());
           reset();
         } catch {
-          label.textContent = 'Failed';
+          label.textContent = t('failed');
           timer = setTimeout(reset, 3000);
         }
         drawMarkButtons();
@@ -249,11 +251,11 @@
     const header = document.querySelector('#main [data-testid="conversation-header"]');
     if (!chat || !header) return button?.remove();
     if (!button) {
-      button = markButton('wpt-mark-one', 'Mark this chat as read');
+      button = markButton('wpt-mark-one', t('markOne'));
       button.onclick = async (event) => {
         event.stopPropagation();
         const active = load('WAWebChatCollection').ChatCollection.getActive();
-        try { if (active) await markRead([active]); } catch { button.lastChild.textContent = 'Failed'; return; }
+        try { if (active) await markRead([active]); } catch { button.lastChild.textContent = t('failed'); return; }
         drawMarkButtons();
       };
     }
@@ -281,7 +283,7 @@
     }
     for (const badge of badges) {
       if (badge.parentElement.querySelector(':scope > .wpt-mark-row') || !attempt(() => chatOfRow(badge))) continue;
-      const button = markButton('', 'Mark this chat as read');
+      const button = markButton('', t('markOne'));
       button.removeAttribute('id');
       button.className = 'wpt-mark-row';
       button.tabIndex = -1; // keyboard users have "Mark as read" in the chat's own menu
@@ -295,7 +297,7 @@
         const chat = attempt(() => chatOfRow(badge));
         if (!chat) return;
         button.disabled = true;
-        try { await markRead([chat]); } catch { button.title = 'Failed, try again'; }
+        try { await markRead([chat]); } catch { button.title = t('tryAgain'); }
         button.disabled = false;
         drawMarkButtons();
       });
@@ -321,7 +323,7 @@
 
   const COUNTED = new Set(['chat', 'image', 'video', 'ptt', 'ptv', 'audio', 'document', 'sticker', 'location', 'vcard', 'multi_vcard', 'poll_creation', 'event_creation']);
   const MAX_ROWS = 20000;
-  const day = (seconds) => new Date(seconds * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  const day = (seconds) => new Date(seconds * 1000).toLocaleDateString(lang() === 'en' ? undefined : lang(), { day: 'numeric', month: 'short', year: 'numeric' });
 
   // From the messages stored on this computer, newest first. The texts stay encrypted.
   async function readActivity(chatId, ids) {
@@ -348,7 +350,7 @@
 
   function personOf(msgId) {
     const msg = load('WAWebMsgCollection').MsgCollection.get(msgId);
-    if (!msg) throw new Error('this message is no longer loaded');
+    if (!msg) throw new Error(t('errGone'));
     const chatId = msg.id.remote;
     const sender = msg.author || msg.id.participant || chatId;
     const contact = load('WAWebContactCollection').ContactCollection.get(sender);
@@ -369,15 +371,18 @@
     const dark = document.body.classList.contains('dark');
     const card = make('div', `position:fixed;z-index:10000;width:300px;max-height:70vh;overflow-y:auto;box-sizing:border-box;padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.4;user-select:text;box-shadow:0 6px 24px rgba(0,0,0,.35);background:${dark ? '#233138' : '#fff'};color:${dark ? '#e9edef' : '#111b21'}`);
     card.id = 'wpt-person';
+    card.dir = dir();
     card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-label', 'Info about this person');
+    card.setAttribute('aria-label', t('personInfo'));
     const place = () => {
       card.style.left = `${Math.max(8, Math.min(left, innerWidth - card.offsetWidth - 8))}px`;
       card.style.top = `${Math.max(8, Math.min(top + 20, innerHeight - card.offsetHeight - 8))}px`;
     };
+    // The values can be in another direction than the card, so name the sides.
+    const [near, far] = dir() === 'rtl' ? ['right', 'left'] : ['left', 'right'];
     const row = (label, value) => {
       const line = make('div', 'display:flex;gap:12px;padding:5px 0;border-top:1px solid rgba(128,128,128,.25)');
-      const text = make('span', 'flex:1;text-align:end;overflow-wrap:anywhere', value);
+      const text = make('span', `flex:1;text-align:${far};overflow-wrap:anywhere`, value);
       text.dir = 'auto';
       line.append(make('span', 'flex:none;opacity:.7', label), text);
       card.append(line);
@@ -386,15 +391,15 @@
     // Shows "..." until the value is there. One part failing leaves the rest alone.
     const later = async (label, read) => {
       const text = row(label, '...');
-      try { text.textContent = await read(); } catch { text.textContent = 'Not available'; }
+      try { text.textContent = await read(); } catch { text.textContent = t('notAvailable'); }
       place();
     };
 
     const head = make('div', 'display:flex;gap:8px;align-items:start;margin-bottom:8px');
-    const title = make('b', 'flex:1;font-size:15px;overflow-wrap:anywhere');
+    const title = make('b', `flex:1;font-size:15px;text-align:${near};overflow-wrap:anywhere`);
     title.dir = 'auto';
     const close = make('button', 'border:0;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer', '×');
-    close.setAttribute('aria-label', 'Close');
+    close.setAttribute('aria-label', t('close'));
     close.onclick = closeCard;
     head.append(title, close);
     card.append(head);
@@ -403,40 +408,40 @@
       const person = personOf(msgId);
       const { contact, participant, ids } = person;
       title.textContent = person.name || person.phone;
-      if (device) row('This message', device);
-      if (contact?.pushname && contact.pushname !== person.name) row('Name they chose', contact.pushname);
-      row('Phone', person.phone || 'Hidden by WhatsApp');
-      if (contact?.username) row('Username', contact.username);
+      if (device) row(t('thisMessage'), device);
+      if (contact?.pushname && contact.pushname !== person.name) row(t('chosenName'), contact.pushname);
+      row(t('phone'), person.phone || t('hiddenPhone'));
+      if (contact?.username) row(t('username'), contact.username);
       const phoneId = ids.find((id) => id.endsWith('@c.us'));
       const country = phoneId && attempt(() => load('WAWebCountryCodeUtils').getCountryCodeFromPn(load('WAWebWidFactory').createWid(phoneId)));
-      if (country) row('Country', attempt(() => new Intl.DisplayNames(['en'], { type: 'region' }).of(country)) || country);
-      if (contact?.isBusiness) row('Account', 'Business');
-      if (person.isGroup) row('In this group', !participant ? 'Not a member now' : person.isAdmin ? 'Admin' : 'Member');
-      if (participant?.joinTime > 0) row('Joined', day(participant.joinTime));
+      if (country) row(t('country'), attempt(() => new Intl.DisplayNames([lang()], { type: 'region' }).of(country)) || country);
+      if (contact?.isBusiness) row(t('account'), t('business'));
+      if (person.isGroup) row(t('inGroup'), t(!participant ? 'notMember' : person.isAdmin ? 'admin' : 'member'));
+      if (participant?.joinTime > 0) row(t('joined'), day(participant.joinTime));
       if (contact && !person.isMe) {
-        later('Groups you share', async () => {
+        later(t('shared'), async () => {
           const names = await sharedGroups(contact);
-          return names.length > 5 ? `${names.length}: ${names.slice(0, 5).join(', ')}...` : names.join(', ') || 'None';
+          return names.length > 5 ? `${names.length}: ${names.slice(0, 5).join(', ')}...` : names.join(', ') || t('none');
         });
       }
       const activity = readActivity(person.chatId, ids);
-      later('Messages here', async () => {
+      later(t('messagesHere'), async () => {
         const { count, since } = await activity;
-        return since ? `${count} since ${day(since)}` : String(count);
+        return since ? t('since', { n: count, date: day(since) }) : String(count);
       });
-      later('First and last', async () => {
+      later(t('firstLast'), async () => {
         const { times } = await activity;
-        return times.length ? `${day(times[0])} - ${day(times.at(-1))}` : 'None';
+        return times.length ? `${day(times[0])} - ${day(times.at(-1))}` : t('none');
       });
       if (person.isGroup) {
-        later('Polls', async () => {
+        later(t('polls'), async () => {
           const { polls, voted } = await activity;
-          return polls ? `Voted in ${voted} of ${polls}` : 'No polls here';
+          return polls ? t('votedIn', { n: voted, total: polls }) : t('noPolls');
         });
       }
-      card.append(make('div', 'margin-top:8px;font-size:11px;opacity:.7', 'Counts only cover messages stored on this computer.'));
+      card.append(make('div', 'margin-top:8px;font-size:11px;opacity:.7', t('onlyStored')));
     } catch (err) {
-      title.textContent = 'Not available';
+      title.textContent = t('notAvailable');
       card.append(make('div', '', err.message));
     }
     place();
@@ -495,17 +500,18 @@
   function createBox(pollKey) {
     const box = make('div', 'flex:none;display:flex;flex-direction:column;max-height:45%;box-sizing:border-box;padding:12px 24px;border-bottom:1px solid rgba(128,128,128,.35);font-size:14px;color:inherit');
     box.id = BOX_ID;
-    const head = make('div', 'display:flex;align-items:center;gap:8px;flex:none');
-    const title = make('button', 'flex:1;text-align:start;font-weight:600;font-size:15px;color:#e53935;cursor:pointer;background:none;border:0;padding:4px 0');
-    const copy = make('button', BUTTON, 'Copy');
-    const excel = make('button', BUTTON, 'Excel');
-    excel.title = 'Download all members and their votes as a file for Excel';
-    const remind = make('button', BUTTON, 'Remind');
+    box.dir = dir();
+    const head = make('div', 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none');
+    const title = make('button', 'flex:1 0 auto;max-width:100%;text-align:start;font-weight:600;font-size:15px;color:#e53935;cursor:pointer;background:none;border:0;padding:4px 0');
+    const copy = make('button', BUTTON, t('copy'));
+    const excel = make('button', BUTTON, t('excel'));
+    excel.title = t('excelTitle');
+    const remind = make('button', BUTTON, t('remind'));
     head.append(title, copy, excel, remind);
 
     const form = make('div', 'display:none;flex:none;margin-top:8px');
     const message = make('textarea', 'width:100%;height:54px;box-sizing:border-box;padding:6px;border:1px solid rgba(128,128,128,.5);border-radius:6px;background:transparent;color:inherit;font:inherit;resize:vertical');
-    message.value = "Reminder: you haven't voted in this poll yet";
+    message.value = t('reminder');
     message.dir = 'auto';
     const send = make('button', `${BUTTON};margin-top:6px`);
     form.append(message, send);
@@ -516,7 +522,7 @@
     for (const type of ['keydown', 'keypress', 'keyup', 'paste']) form.addEventListener(type, (e) => e.stopPropagation());
 
     let open = true;
-    let heading = "Didn't vote";
+    let heading = t('noVote');
     let text = '';
     let people = []; // who a reminder would mention
     let everyone = [];
@@ -529,32 +535,32 @@
     copy.onclick = async () => {
       try {
         await navigator.clipboard.writeText(text);
-        copy.textContent = 'Copied!';
+        copy.textContent = t('copied');
       } catch {
-        copy.textContent = 'Copy failed';
+        copy.textContent = t('copyFailed');
       }
-      setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+      setTimeout(() => { copy.textContent = t('copy'); }, 1500);
     };
 
     excel.onclick = () => downloadVotes(pollKey, everyone);
     remind.onclick = () => { form.style.display = form.style.display === 'none' ? '' : 'none'; };
     send.onclick = async () => {
       send.disabled = true;
-      send.textContent = 'Sending...';
+      send.textContent = t('sending');
       try {
         await sendReminder(pollKey, people, message.value);
         form.style.display = 'none';
-        remind.textContent = 'Sent!';
-        setTimeout(() => { remind.textContent = 'Remind'; }, 3000);
+        remind.textContent = t('sent');
+        setTimeout(() => { remind.textContent = t('remind'); }, 3000);
       } catch (err) {
-        note.textContent = `The reminder was not sent: ${err.message}`;
+        note.textContent = t('notSent', { error: err.message });
       }
       send.disabled = false;
       drawSend();
     };
     const drawSend = () => {
       if (send.disabled) return;
-      send.textContent = `Send to the group, mentioning ${people.length}`;
+      send.textContent = t('sendReminder', { n: people.length });
     };
 
     let shown = null;
@@ -567,16 +573,16 @@
       people = missing.filter((m) => !m.isMe);
       drawSend();
       text = missing.map((m) => [m.name, m.phone].filter(Boolean).join(' | ')).join('\n');
-      heading = error ? "Didn't vote: not available" : missing.length ? `Didn't vote: ${missing.length} of ${total}` : 'Everyone voted!';
+      heading = error ? t('notAvailableVotes') : missing.length ? t('missing', { n: missing.length, total }) : t('everyoneVoted');
       copy.style.display = missing.length ? '' : 'none';
       excel.style.display = members.length ? '' : 'none';
       const canRemind = people.length > 0 && people.length <= MAX_MENTIONS;
       remind.style.display = canRemind ? '' : 'none';
       if (!canRemind) form.style.display = 'none';
       note.textContent = error
-        ? `Error: ${error}`
+        ? t('error', { error })
         : unmatched
-          ? `${unmatched} vote(s) could not be matched to a member. They may have left the group, or may be listed here by mistake.`
+          ? t('unmatched', { n: unmatched })
           : '';
       list.replaceChildren(...missing.map((m) => {
         const row = make('div', 'display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid rgba(128,128,128,.15)');
@@ -610,7 +616,19 @@
     if (current?.box === box) box.show(result);
   }
 
+  // Another language was chosen in the popup: everything is drawn again.
+  let drawnIn = lang();
+  function checkLanguage() {
+    if (drawnIn === lang()) return;
+    drawnIn = lang();
+    closeCard();
+    for (const button of document.querySelectorAll('#wpt-mark-all, #wpt-mark-one, .wpt-mark-row, #wpt-export-members')) button.remove();
+    current?.box.remove();
+    current = null;
+  }
+
   function update() {
+    checkLanguage();
     const panel = findPanel();
     const enabled = JSON.parse(document.documentElement.dataset.wptSettings || '{}').pollList !== false;
     const usable = enabled && panel && String(panel.pollKey.remote).endsWith('@g.us') && !hidesVoters(panel.pollKey);

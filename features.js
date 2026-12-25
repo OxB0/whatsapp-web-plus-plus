@@ -3,6 +3,7 @@
 // to its message list. It does not touch the network connection, so WhatsApp
 // updates are far less likely to break it, and every hook reports its health.
 (() => {
+  const { t, lang } = wptText;
   const root = document.documentElement;
   const health = {};
   const report = (name, state) => {
@@ -160,15 +161,21 @@
   // To bridge.js, which can use the extension's storage.
   const send = (type, detail) => document.dispatchEvent(new CustomEvent(type, { detail }));
 
-  const KIND_NAMES = {
-    image: 'Photo', video: 'Video', ptt: 'Voice message', audio: 'Audio', document: 'Document',
-    sticker: 'Sticker', location: 'Location', vcard: 'Contact', multi_vcard: 'Contacts', poll_creation: 'Poll',
+  // Kept in English next to the message, and translated when shown.
+  const KINDS = {
+    image: 'photo', video: 'video', ptt: 'voice', audio: 'audio', document: 'document',
+    sticker: 'sticker', location: 'location', vcard: 'contact', multi_vcard: 'contacts', poll_creation: 'poll',
   };
+  const kindName = (type) => wptText.TEXTS.en[KINDS[type]];
+  const inLanguage = (text) => text.replace(/^\[([\w ]+)\]/, (label, name) => {
+    const type = Object.keys(KINDS).find((key) => kindName(key) === name);
+    return type ? `[${t(KINDS[type])}]` : label;
+  });
 
   function textOf(msg) {
     if (msg.isViewOnce) return null;
     if (msg.type === 'chat') return typeof msg.body === 'string' ? msg.body : '';
-    const kind = KIND_NAMES[msg.type];
+    const kind = kindName(msg.type);
     if (!kind) return null;
     // The body of a media message is its preview picture, not text.
     const text = msg.caption || msg.pollName || (msg.type === 'document' && msg.filename) || '';
@@ -275,8 +282,8 @@
   function noteLines(note) {
     if (!note) return [];
     const lines = [];
-    if (settings.keepEdits) note.edits.forEach((text) => lines.push(`✏️ Before edit: ${text}`));
-    if (settings.keepDeleted && note.deleted) lines.push(`🗑️ Deleted: ${note.deleted}`);
+    if (settings.keepEdits) note.edits.forEach((text) => lines.push(`✏️ ${t('beforeEdit', { text: inLanguage(text) })}`));
+    if (settings.keepDeleted && note.deleted) lines.push(`🗑️ ${t('deleted', { text: inLanguage(note.deleted) })}`);
     return lines;
   }
 
@@ -300,12 +307,15 @@
     return DEVICES.find((device) => device.id.test(id)) || UNKNOWN;
   }
 
+  const deviceName = (device) => (device.name === 'Computer' ? t('computer') : device.name);
+
   // The symbol next to the time. A click opens the info card (see content.js).
   function deviceSymbol(device, fullId) {
     const symbol = document.createElement('span');
     symbol.className = DEVICE_CLASS;
     symbol.dataset.device = device.name;
-    symbol.title = device.name ? `Sent from: ${device.name}. Click for info about this person` : 'Info about this person';
+    symbol.lang = lang();
+    symbol.title = device.name ? t('sentFrom', { device: deviceName(device) }) : t('personInfo');
     symbol.setAttribute('role', 'button');
     symbol.setAttribute('aria-label', symbol.title);
     symbol.style.cssText = 'display:inline-flex;margin-inline-end:4px;opacity:.7;cursor:pointer';
@@ -321,7 +331,7 @@
       event.preventDefault();
       event.stopPropagation(); // WhatsApp opens its own message info from here
       const { left, top } = symbol.getBoundingClientRect();
-      send('wpt-person', JSON.stringify({ msgId: fullId, device: device.name, left, top }));
+      send('wpt-person', JSON.stringify({ msgId: fullId, device: deviceName(device), left, top }));
     });
     return symbol;
   }
@@ -329,7 +339,7 @@
   function drawDevice(row, fullId) {
     const old = row.querySelector(`.${DEVICE_CLASS}`);
     const device = settings.showDevice && fullId ? deviceOf(fullId) : null;
-    if (device && old?.dataset.device === device.name) return;
+    if (device && old?.dataset.device === device.name && old.lang === lang()) return;
     if (old) {
       old.remove();
       row.querySelectorAll('[data-wpt-spacer]').forEach((spacer) => {

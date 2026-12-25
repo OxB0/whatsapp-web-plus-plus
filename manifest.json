@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WhatsApp Web ++",
-  "version": "3.7",
+  "version": "3.8",
   "description": "More features for WhatsApp Web: who did not vote, deleted messages, sending device, mark as read, member export and privacy",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
@@ -23,7 +23,7 @@
     },
     {
       "matches": ["https://web.whatsapp.com/*"],
-      "js": ["features.js", "content.js"],
+      "js": ["strings.js", "features.js", "content.js"],
       "run_at": "document_start",
       "world": "MAIN"
     }

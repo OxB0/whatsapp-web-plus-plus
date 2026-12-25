@@ -7,16 +7,17 @@
 </head>
 <body>
   <header>
-    <h1>WhatsApp Web ++</h1>
+    <h1><bdi dir="ltr">WhatsApp Web ++</bdi></h1>
     <div id="status" role="status" dir="auto" hidden></div>
     <div id="outdated" hidden>
-      <p>Chrome is still running the old version.</p>
-      <button id="update">Update now</button>
-      <p>Then refresh WhatsApp Web.</p>
+      <p data-text="outdated"></p>
+      <button id="update" data-text="update"></button>
+      <p data-text="thenRefresh"></p>
     </div>
     <button id="clear" class="plain" hidden></button>
   </header>
   <main id="options"></main>
+  <script src="strings.js"></script>
   <script src="options.js"></script>
   <script src="popup.js"></script>
 </body>

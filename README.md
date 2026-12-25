@@ -1,7 +1,5 @@
 <h1><img src="icons/icon128.png" width="48" align="top" alt=""> WhatsApp Web ++</h1>
 
-**English** | [עברית](README.he.md)
-
 A Chrome extension that adds useful features to WhatsApp Web.
 
 ## Features
@@ -16,9 +14,11 @@ A Chrome extension that adds useful features to WhatsApp Web.
 
 You can also copy or export the poll results and send one reminder to everyone who didn't vote.
 
+**Languages:** English, עברית, العربية, Русский, Español, Français, Português
+
 ## Install
 
-1. [Download the ZIP](https://github.com/OxB0/whatsapp-web-plus-plus/archive/refs/heads/main.zip) and unzip it, or clone the repo.
+1. [Download the latest release](https://github.com/OxB0/whatsapp-web-plus-plus/releases/latest/download/whatsapp-web-plus-plus.zip) and unzip it, or clone the repo.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder.
 4. Refresh WhatsApp Web.
