@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WhatsApp Poll Tracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>WhatsApp Poll Tracker</h1>
+    <div id="status" role="status" dir="auto" hidden></div>
+    <div id="outdated" hidden>
+      <p>Chrome is still running the old version.</p>
+      <button id="update">Update now</button>
+      <p>Then refresh WhatsApp Web.</p>
+    </div>
+    <button id="clear" class="plain" hidden></button>
+  </header>
+  <main id="options"></main>
+  <script src="options.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

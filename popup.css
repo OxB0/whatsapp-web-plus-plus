@@ -1,0 +1,136 @@
+/* Follows the light / dark theme of Chrome and Windows. */
+:root {
+  color-scheme: light dark;
+  --page: #f0f2f5;
+  --card: #ffffff;
+  --line: #e4e7ea;
+  --text: #111b21;
+  --muted: #5b6871;
+  --accent: #008069;
+  --accent-hover: #006e5a;
+  --on-accent: #ffffff;
+  --track: #8a969d;
+  --knob: #ffffff;
+  --problem: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b141a;
+    --card: #182229;
+    --line: #2a363d;
+    --text: #e9edef;
+    --muted: #a0adb5;
+    --accent: #00a884;
+    --accent-hover: #06cf9c;
+    --on-accent: #0b141a;
+    --track: #6b7a83;
+    --knob: #ffffff;
+    --problem: #ff8a80;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  width: 348px;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+}
+
+[hidden] { display: none !important; }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 14px 14px 12px;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+}
+
+h1 { margin: 0; font-size: 16px; font-weight: 600; }
+
+#status { margin-top: 2px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+
+#clear { margin-top: 12px; }
+
+button {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+button:hover { background: var(--accent-hover); }
+button.plain { background: transparent; border-color: var(--line); color: var(--text); font-weight: 400; }
+button.plain:hover { background: var(--card); }
+
+#outdated { margin-top: 10px; }
+#outdated p { margin: 0 0 8px; }
+#outdated button + p { margin: 8px 0 0; color: var(--muted); }
+
+#options { padding: 0 14px 14px; }
+#options:empty { padding: 0; }
+
+h2 { margin: 14px 4px 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+
+.card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+label + label { border-top: 1px solid var(--line); }
+small { display: block; margin-top: 1px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.problem { color: var(--problem); }
+
+/* A checkbox drawn as a switch. */
+input {
+  appearance: none;
+  order: 1; /* after the text */
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--track);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--knob);
+  transition: transform 0.15s;
+}
+input:checked { background: var(--accent); }
+input:checked::after { transform: translateX(16px); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+/* Windows high contrast removes backgrounds, so show the plain checkbox. */
+@media (forced-colors: active) {
+  input { appearance: auto; width: 18px; height: 18px; }
+  input::after { content: none; }
+}

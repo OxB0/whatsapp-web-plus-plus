@@ -1,0 +1,10 @@
+html[data-wpt-settings*='"blurChats":true'] #pane-side [data-testid="cell-frame-container"],
+html[data-wpt-settings*='"blurMessages":true'] #main [data-testid="msg-container"] {
+  filter: blur(7px);
+  transition: filter 0.15s;
+}
+
+html[data-wpt-settings*='"blurChats":true'] #pane-side [data-testid="cell-frame-container"]:hover,
+html[data-wpt-settings*='"blurMessages":true'] #main [data-testid="msg-container"]:hover {
+  filter: none;
+}
