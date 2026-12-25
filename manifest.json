@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "WhatsApp Web ++",
-  "version": "3.8",
-  "description": "More features for WhatsApp Web: who did not vote, deleted messages, sending device, mark as read, member export and privacy",
+  "version": "3.9",
+  "description": "Privacy for WhatsApp Web: no blue ticks, typing or online. Also deleted messages, sending device, poll non-voters and more",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
   "action": {

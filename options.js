@@ -1,15 +1,15 @@
 // Every switch in the popup. Shared by popup.js and bridge.js.
 const OPTIONS = [
-  { key: 'pollList', group: 'polls', default: true },
+  { key: 'hideRead', group: 'privacy', default: true },
+  { key: 'hideStatus', group: 'privacy', default: true },
+  { key: 'hideTyping', group: 'privacy', default: true },
+  { key: 'hideOnline', group: 'privacy', default: true },
   { key: 'keepDeleted', group: 'messages', default: true },
   { key: 'keepEdits', group: 'messages', default: true },
   { key: 'saveNotes', group: 'messages', default: true },
   { key: 'showDevice', group: 'messages', default: true },
   { key: 'markRead', group: 'messages', default: true },
-  { key: 'hideRead', group: 'privacy', default: false },
-  { key: 'hideStatus', group: 'privacy', default: false },
-  { key: 'hideTyping', group: 'privacy', default: false },
-  { key: 'hideOnline', group: 'privacy', default: false },
+  { key: 'pollList', group: 'polls', default: true },
   { key: 'blurChats', group: 'blur', default: false },
   { key: 'blurMessages', group: 'blur', default: false },
 ];

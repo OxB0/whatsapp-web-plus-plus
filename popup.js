@@ -3,7 +3,7 @@ const { t } = wptText;
 
 // The popup files are read fresh from disk, but Chrome keeps running the
 // version it loaded until the extension is reloaded.
-const FILES_VERSION = 3.8;
+const FILES_VERSION = 3.9;
 
 // Which hooks a switch depends on (see features.js).
 const HOOKS = {
