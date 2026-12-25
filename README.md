@@ -1,5 +1,7 @@
 <h1><img src="icons/icon128.png" width="48" align="top" alt=""> WhatsApp Web ++</h1>
 
+**English** | [עברית](README.he.md)
+
 A Chrome extension that adds useful features to WhatsApp Web.
 
 ## Features
