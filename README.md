@@ -1,57 +1,36 @@
-# <img src="icons/icon.svg" width="32" alt=""> WhatsApp Poll Tracker
+<h1><img src="icons/icon128.png" width="48" align="top" alt=""> WhatsApp Web ++</h1>
 
-A Chrome extension that adds what is missing from WhatsApp Web, starting with **who didn't vote in a poll**.
-
-<img src="screenshots/poll.png" width="300" alt="The list of people who didn't vote, inside View votes"> <img src="screenshots/chat-list.png" width="300" alt="Mark-as-read buttons in the chat list">
-
-<img src="screenshots/group-members.png" width="300" alt="The export button on the group info page">
-
-(Test chats, not real people.)
+A Chrome extension that adds useful features to WhatsApp Web.
 
 ## Features
 
-**Polls and groups**
-- See who didn't vote, inside WhatsApp's own "View votes" panel
-- Copy the list, save it for Excel, or send one reminder that mentions them
-- Export a group's members (name, phone, admin) from the group info page
+| See who didn't vote in a poll | Mark one chat or all chats as read |
+| :---: | :---: |
+| <img src="screenshots/poll.png" width="320" alt="People who didn't vote, inside View votes"> | <img src="screenshots/chat-list.png" width="320" alt="Tick buttons in the chat list"> |
+| **Keep deleted and edited messages** | **Info about a person and their device** |
+| <img src="screenshots/deleted-messages.png" width="320" alt="The text of deleted and edited messages"> | <img src="screenshots/info-card.png" width="260" alt="Info card about a person"> |
+| **Export group members to Excel** | **Privacy options and blur** |
+| <img src="screenshots/group-members.png" width="320" alt="Export button on the group info page"> | <img src="screenshots/privacy.png" width="280" alt="Privacy switches in the popup"> |
 
-**Messages**
-- Keep showing messages that were deleted, and the text before an edit
-- See which kind of device a message was sent from, and click it for info about the person
-- ✓✓ buttons to mark one chat or all chats as read
-
-**Privacy** (off until you turn them on)
-- Don't send blue ticks
-- Hide status views, "typing...", "recording..." and "online"
-- Blur the chat list or the messages until you point at them
-
-Everything has a switch in the extension's popup, except the member export button.
+You can also copy or export the poll results and send one reminder to everyone who didn't vote.
 
 ## Install
 
-1. Download this repository (**Code > Download ZIP**) and unzip it, or clone it.
+1. [Download the ZIP](https://github.com/OxB0/whatsapp-web-plus-plus/archive/refs/heads/main.zip) and unzip it, or clone the repo.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder.
 4. Refresh WhatsApp Web.
 
-After changing or updating the files, open the popup, click **Update now** and refresh WhatsApp Web.
-
 ## Good to know
 
-- It has no server and collects nothing. It only sends a message when you click **Send** on a reminder.
-- Deleted and edited messages are only caught while WhatsApp Web is open. They are saved **unencrypted** on your computer for 30 days, and you can delete them in the popup.
-- The mark-as-read buttons send blue ticks, even when "Don't send blue ticks" is on.
-- It uses WhatsApp Web's internal code, so a WhatsApp update can break a feature. The popup tells you when it notices that.
-- This is not an official WhatsApp product. Use it at your own risk: WhatsApp's terms do not allow unofficial changes to its app.
+- **No data collection.** There is no server; everything stays on your computer.
+- Deleted and edited messages are caught only while WhatsApp Web is open. They are saved unencrypted for 30 days, and you can delete them in the popup.
+- The mark-as-read buttons always send blue ticks.
+- A WhatsApp update can break a feature. The popup warns you when it notices.
+- Unofficial and not connected to WhatsApp. Use it at your own risk.
 
-## Files
+## Inspired by
 
-| File | What it does |
-| --- | --- |
-| `content.js` | Poll list, member export, mark-as-read buttons, info card |
-| `features.js` | Deleted and edited messages, sending device, privacy options |
-| `bridge.js` | Connects the page with the saved settings and messages |
-| `options.js` | The list of switches |
-| `popup.*` | The popup |
-| `blur.css` | Blurring |
-| `console_script.js` | Only the poll list, for pasting into the console without the extension |
+[whatsapp-web-incognito](https://github.com/tomer8007/whatsapp-web-incognito) and [WhatsApp-Web-Plus](https://github.com/Schwartzblat/WhatsApp-Web-Plus). The code here is written separately.
+
+The pictures show test chats, not real people.

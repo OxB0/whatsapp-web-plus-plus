@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "WhatsApp Poll Tracker",
-  "version": "3.6",
-  "description": "See who hasn't voted in WhatsApp Web polls, plus privacy options and deleted or edited messages",
+  "name": "WhatsApp Web ++",
+  "version": "3.7",
+  "description": "More features for WhatsApp Web: who did not vote, deleted messages, sending device, mark as read, member export and privacy",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
   "action": {

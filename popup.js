@@ -2,7 +2,7 @@ const byId = (id) => document.getElementById(id);
 
 // The popup files are read fresh from disk, but Chrome keeps running the
 // version it loaded until the extension is reloaded.
-const FILES_VERSION = 3.6;
+const FILES_VERSION = 3.7;
 
 // Which hooks a switch depends on (see features.js).
 const HOOKS = {

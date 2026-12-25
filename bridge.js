@@ -26,7 +26,7 @@
     return keep.map(([, note]) => note);
   }
 
-  const failed = (err) => console.warn(`[Poll Tracker] saved messages: ${err.message}`);
+  const failed = (err) => console.warn(`[WhatsApp Web ++] saved messages: ${err.message}`);
 
   document.addEventListener('wpt-notes-load', () => {
     readNotes().then((notes) => send('wpt-notes', JSON.stringify(notes))).catch(failed);

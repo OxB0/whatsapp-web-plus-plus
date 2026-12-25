@@ -143,7 +143,7 @@
         report(hook.name, 'ok');
       } catch (err) {
         report(hook.name, 'missing');
-        console.warn(`[Poll Tracker] ${hook.name}: ${err.message}`);
+        console.warn(`[WhatsApp Web ++] ${hook.name}: ${err.message}`);
       }
     }
     if (hooks.some((hook) => !hook.done)) setTimeout(installHooks, started() ? 300 : 100);
